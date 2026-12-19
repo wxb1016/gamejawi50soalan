@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ms" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misi Jawi Angkasa — 50 Soalan</title>
+  <style>
+    :root {
+      --bg1: #0b1026;
+      --bg2: #1c1646;
+      --card: rgba(24, 28, 66, 0.92);
+      --card-border: rgba(148, 163, 255, 0.25);
+      --accent: #f59e0b;
+      --accent2: #38bdf8;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #272264 0%, var(--bg1) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #0f172a;
+      padding: 13px 22px;
+      font-size: 16px;
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .start-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .mode-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      color: var(--text);
+    }
+    .mode-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    .avatar-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+
+    .avatar-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent2);
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      overflow: hidden;
+    }
+    .avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 740px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+
+    .track {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+
+    .rocket-lane {
+      position: relative;
+      width: 76px;
+      height: 200px;
+      border-left: 2px dashed rgba(148, 163, 255, 0.35);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      margin: 10px 0;
+    }
+
+    .rocket {
+      font-size: 38px;
+      transform: translateY(calc(-1 * var(--progress, 0) * 1.55px));
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .question-panel {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .jawi-display {
+      font-family: "Noto Naskh Arabic", "Geeza Pro", "Tahoma", sans-serif;
+      font-size: clamp(32px, 6vw, 52px);
+      line-height: 1.5;
+      text-align: center;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 18px 14px;
+      margin: 14px 0 18px;
+      direction: rtl;
+    }
+
+    .jawi-display.ltr-hint {
+      direction: ltr;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(22px, 4vw, 32px);
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .options { grid-template-columns: 1fr; }
+    }
+
+    .opt-btn {
+      background: rgba(51, 65, 85, 0.75);
+      border: 2px solid rgba(148, 163, 255, 0.22);
+      color: var(--text);
+      padding: 15px 16px;
+      font-size: 20px;
+      text-align: center;
+      min-height: 64px;
+    }
+    .opt-btn.jawi-opt {
+      font-family: "Noto Naskh Arabic", "Geeza Pro", "Tahoma", sans-serif;
+      font-size: 28px;
+      direction: rtl;
+    }
+    .opt-btn.correct { background: rgba(22, 163, 74, 0.35); border-color: #22c55e; }
+    .opt-btn.wrong { background: rgba(220, 38, 38, 0.35); border-color: #ef4444; }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .feedback.show { display: flex; }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-bar">
+      <div class="pill" id="badge-mode">🚀 Misi Jawi Angkasa (50 Soalan)</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-soft" id="btn-sound">🔊 Bunyi: Hidup</button>
+        <button class="btn-soft" id="btn-restart">↺ Menu Utama</button>
+      </div>
+    </div>
+
+    <!-- SKRIN MULA -->
+    <section id="screen-start">
+      <h1 style="margin:0 0 6px;">Misi Jawi Angkasa</h1>
+      <p class="muted" style="margin:0 0 14px;">
+        50 soalan Jawi interaktif (Huruf &amp; Suku Kata, Rumi ke Jawi, Jawi ke Rumi, Imbuhan &amp; Ejaan Jawi).
+      </p>
+
+      <div class="input-row">
+        <input type="text" id="player-name" placeholder="Nama Angkasawan (pilihan, cth: Aiman)" maxlength="24" />
+        <label class="avatar-box" for="face-upload" style="cursor:pointer;">
+          <div class="avatar-img" id="avatar-preview">🧑‍🚀</div>
+          <div>
+            <div style="font-weight:700; font-size:14px;">Masukkan Wajah</div>
+            <div class="muted" style="font-size:12px;">Disimpan di peranti ini</div>
+          </div>
+        </label>
+        <input type="file" id="face-upload" accept="image/*" class="hidden" />
+      </div>
+
+      <div class="start-grid" id="category-cards">
+        <button class="mode-card active" data-cat="all">
+          <strong>🌟 Semua (50 Soalan)</strong>
+          <div class="muted">Campuran lengkap semua topik Jawi</div>
+        </button>
+        <button class="mode-card" data-cat="huruf">
+          <strong>🔤 Huruf &amp; Suku Kata</strong>
+          <div class="muted">Tunggal, saksi &amp; bunyi vokal</div>
+        </button>
+        <button class="mode-card" data-cat="rumi-jawi">
+          <strong>✍️ Rumi → Jawi</strong>
+          <div class="muted">Tukar perkataan Rumi ke Jawi</div>
+        </button>
+        <button class="mode-card" data-cat="jawi-rumi">
+          <strong>📖 Jawi → Rumi</strong>
+          <div class="muted">Baca dan eja Jawi ke Rumi</div>
+        </button>
+      </div>
+
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-start">MULA MISI 🚀</button>
+        <span class="muted" id="count-info">50 soalan dipilih</span>
+      </div>
+    </section>
+
+    <!-- SKRIN PERMAINAN -->
+    <section id="screen-game" class="hidden">
+      <div class="top-bar">
+        <div class="pill" id="stat-q">Soalan 1/50</div>
+        <div class="pill" id="stat-score">⭐ Skor: 0</div>
+        <div class="pill" id="stat-lives">❤️❤️❤️</div>
+        <div class="pill" id="stat-player">🧑‍🚀 Angkasawan</div>
+      </div>
+
+      <div class="game-layout">
+        <div class="track">
+          <div style="font-size:12px; color:var(--muted);">SASARAN: BULAN 🌕</div>
+          <div class="rocket-lane">
+            <div class="rocket" id="rocket" style="--progress:0;">🚀</div>
+          </div>
+          <div style="font-weight:700;" id="altitude">Altitud: 0%</div>
+        </div>
+
+        <div class="question-panel">
+          <div class="muted" id="q-category">Kategori</div>
+          <h2 id="q-prompt" style="margin:6px 0 0; font-size:21px;"></h2>
+          <div class="jawi-display" id="q-display"></div>
+
+          <div class="options" id="options"></div>
+
+          <div class="feedback" id="feedback">
+            <div>
+              <div id="fb-title" style="font-weight:800;"></div>
+              <div class="muted" id="fb-note"></div>
+            </div>
+            <button class="btn-primary" id="btn-next">Seterusnya →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKRIN TAMAT -->
+    <section id="screen-end" class="hidden" style="text-align:center; padding:24px 8px;">
+      <div style="font-size:56px;">🏆</div>
+      <h2 id="end-title" style="margin:8px 0;">Misi Selesai!</h2>
+      <p class="muted" id="end-summary"></p>
+      <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-play-again">Main Lagi</button>
+        <button class="btn-soft" id="btn-back-menu">Tukar Kategori</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // 1-15: Huruf & Suku Kata Jawi
+      { cat: "huruf", prompt: "Apakah padanan huruf Rumi bagi huruf Jawi ini?", display: "ت", isLtr: false, opts: ["T", "Th", "D", "N"], ans: 0, note: "Ta (ت) sepadan dengan huruf T." },
+      { cat: "huruf", prompt: "Apakah padanan huruf Rumi bagi huruf Jawi ini?", display: "ث", isLtr: false, opts: ["S", "Th", "Sy", "Z"], ans: 1, note: "Tha (ث) sepadan dengan bunyi Th." },
+      { cat: "huruf", prompt: "Huruf Jawi manakah yang mewakili bunyi 'NY'?", display: "؟", isLtr: true, opts: ["ڠ", "ڽ", "ڤ", "چ"], ans: 1, note: "Nya (ڽ) mewakili bunyi ny." },
+      { cat: "huruf", prompt: "Huruf Jawi manakah yang mewakili bunyi 'NG'?", display: "؟", isLtr: true, opts: ["ڠ", "غ", "ق", "ک"], ans: 0, note: "Nga (ڠ) mewakili bunyi ng." },
+      { cat: "huruf", prompt: "Huruf Jawi manakah yang mewakili bunyi 'P'?", display: "؟", isLtr: true, opts: ["ف", "ڤ", "ب", "م"], ans: 1, note: "Pa (ڤ) bertitik tiga di atas mewakili P." },
+      { cat: "huruf", prompt: "Huruf Jawi manakah yang mewakili bunyi 'G'?", display: "؟", isLtr: true, opts: ["ک", "ݢ", "ق", "خ"], ans: 1, note: "Ga (ݢ) bertitik satu di atas mewakili G." },
+      { cat: "huruf", prompt: "Huruf Jawi manakah yang mewakili bunyi 'V'?", display: "؟", isLtr: true, opts: ["و", "ۏ", "ف", "ب"], ans: 1, note: "Va (ۏ) mewakili bunyi V." },
+      { cat: "huruf", prompt: "Huruf saksi vokal 'A' pada suku kata terbuka ialah...", display: "؟", isLtr: true, opts: ["ا", "و", "ي", "ه"], ans: 0, note: "Alif (ا) berfungsi sebagai huruf saksi vokal a." },
+      { cat: "huruf", prompt: "Huruf saksi vokal 'O' dan 'U' ialah...", display: "؟", isLtr: true, opts: ["ي", "و", "ا", "ء"], ans: 1, note: "Wau (و) digunakan untuk bunyi u/o." },
+      { cat: "huruf", prompt: "Huruf saksi vokal 'I' dan 'E' pepet/taling ialah...", display: "؟", isLtr: true, opts: ["ي", "و", "ا", "ن"], ans: 0, note: "Ya (ي) digunakan untuk bunyi i/e." },
+      { cat: "huruf", prompt: "Apakah bunyi huruf Jawi ini?", display: "چ", isLtr: false, opts: ["J", "C", "S", "H"], ans: 1, note: "Ca (چ) berbunyi C." },
+      { cat: "huruf", prompt: "Apakah bunyi huruf Jawi ini?", display: "خ", isLtr: false, opts: ["H", "Kh", "Gh", "K"], ans: 1, note: "Kha (خ) berbunyi Kh." },
+      { cat: "huruf", prompt: "Apakah bunyi huruf Jawi ini?", display: "ش", isLtr: false, opts: ["Sy", "S", "Z", "Shh"], ans: 0, note: "Syin (ش) berbunyi Sy." },
+      { cat: "huruf", prompt: "Apakah bunyi huruf Jawi ini?", display: "غ", isLtr: false, opts: ["Gh", "Ng", "R", "Q"], ans: 0, note: "Ghain (غ) berbunyi Gh." },
+      { cat: "huruf", prompt: "Apakah bunyi huruf Jawi ini?", display: "ء", isLtr: false, opts: ["Hamzah", "Alif", "Ain", "Ha"], ans: 0, note: "Hamzah (ء) menandakan hentian glotis." },
+
+      // 16-32: Rumi -> Jawi
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'buku' ialah...", display: "buku", isLtr: true, opts: ["بوكو", "بكو", "بوك", "بيكو"], ans: 0, note: "بوكو (ba-wau, kaf-wau)." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'sekolah' ialah...", display: "sekolah", isLtr: true, opts: ["سكوله", "سكول", "سقوله", "سكل"], ans: 0, note: "سكوله." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'matahari' ialah...", display: "matahari", isLtr: true, opts: ["متهاري", "ماتهري", "متاهري", "ماتهاري"], ans: 0, note: "متهاري." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'rumah' ialah...", display: "rumah", isLtr: true, opts: ["رومه", "رمه", "رومح", "روما"], ans: 0, note: "رومه." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'bulan' ialah...", display: "bulan", isLtr: true, opts: ["بولن", "بلن", "بولان", "بلا"], ans: 0, note: "بولن." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'bintang' ialah...", display: "bintang", isLtr: true, opts: ["بينتڠ", "بنتڠ", "بينتغ", "بنتغ"], ans: 0, note: "بينتڠ (menggunakan nga)." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'guru' ialah...", display: "guru", isLtr: true, opts: ["ݢورو", "كورو", "ݢرو", "غورو"], ans: 0, note: "ݢورو (menggunakan ga)." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'air' ialah...", display: "air", isLtr: true, opts: ["اير", "ائير", "ار", "ايه"], ans: 0, note: "اير." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'api' ialah...", display: "api", isLtr: true, opts: ["اڤي", "افي", "اڤ", "ابو"], ans: 0, note: "اڤي (menggunakan pa)." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'bumi' ialah...", display: "bumi", isLtr: true, opts: ["بومي", "بمي", "بوم", "بامي"], ans: 0, note: "بومي." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'kucing' ialah...", display: "kucing", isLtr: true, opts: ["کوچيڠ", "کوچغ", "کچيڠ", "قوچيڠ"], ans: 0, note: "کوچيڠ." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'burung' ialah...", display: "burung", isLtr: true, opts: ["بوروڠ", "برڠ", "بورغ", "بوران"], ans: 0, note: "بوروڠ." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'pintu' ialah...", display: "pintu", isLtr: true, opts: ["ڤينتو", "فينتو", "ڤنتو", "ڤينت"], ans: 0, note: "ڤينتو." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'meja' ialah...", display: "meja", isLtr: true, opts: ["ميجا", "مجا", "ميج", "ميجه"], ans: 0, note: "ميجا." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'kerusi' ialah...", display: "kerusi", isLtr: true, opts: ["کروسي", "کروسي", "کرس", "قروسي"], ans: 0, note: "کروسي." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'saya' ialah...", display: "saya", isLtr: true, opts: ["ساي", "سيا", "سا", "صاي"], ans: 0, note: "ساي." },
+      { cat: "rumi-jawi", prompt: "Ejaan Jawi yang betul bagi 'Malaysia' ialah...", display: "Malaysia", isLtr: true, opts: ["مليسيا", "ملايسيا", "ملسيا", "مليشيا"], ans: 0, note: "مليسيا." },
+
+      // 33-50: Jawi -> Rumi & Imbuhan/Ejaan
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "بواهن", isLtr: false, opts: ["buahan", "buaian", "bantuan", "bulan"], ans: 0, note: "بواهن = buahan." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "تڠن", isLtr: false, opts: ["tangan", "taman", "tenang", "tiang"], ans: 0, note: "تڠن = tangan." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "کاکي", isLtr: false, opts: ["kaki", "kaku", "kaji", "kari"], ans: 0, note: "کاکي = kaki." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "مالم", isLtr: false, opts: ["malam", "malu", "malas", "makan"], ans: 0, note: "مالم = malam." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "سيڠ", isLtr: false, opts: ["siang", "sini", "sakit", "sayang"], ans: 0, note: "سيڠ = siang." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "هوجن", isLtr: false, opts: ["hujan", "hutan", "hajat", "hidung"], ans: 0, note: "هوجن = hujan." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "لاڠيت", isLtr: false, opts: ["langit", "laut", "lampu", "lari"], ans: 0, note: "لاڠيت = langit." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "بڠسا", isLtr: false, opts: ["bangsa", "bunga", "bapa", "baju"], ans: 0, note: "بڠسا = bangsa." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "عالم", isLtr: false, opts: ["alam", "awal", "asal", "amal"], ans: 0, note: "عالم = alam." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "علمو", isLtr: false, opts: ["ilmu", "iman", "indah", "ikan"], ans: 0, note: "علمو = ilmu." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "سودارا", isLtr: false, opts: ["saudara", "suara", "suka", "susu"], ans: 0, note: "سودارا = saudara." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "کلوارݢ", isLtr: false, opts: ["keluarga", "kepala", "kereta", "kerja"], ans: 0, note: "کلوارݢ = keluarga." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "ڤلاجر", isLtr: false, opts: ["pelajar", "pekerja", "penyanyi", "perahu"], ans: 0, note: "ڤلاجر = pelajar." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "مڠاجر", isLtr: false, opts: ["mengajar", "menulis", "membaca", "menari"], ans: 0, note: "مڠاجر = mengajar." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "برسيه", isLtr: false, opts: ["bersih", "besar", "berat", "berani"], ans: 0, note: "برسيه = bersih." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "چمڤور", isLtr: false, opts: ["campur", "cahaya", "cepat", "cerita"], ans: 0, note: "چمڤور = campur." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "دونيا", isLtr: false, opts: ["dunia", "dua", "duri", "datuk"], ans: 0, note: "دونيا = dunia." },
+      { cat: "jawi-rumi", prompt: "Apakah bacaan Rumi bagi perkataan ini?", display: "کمنڠن", isLtr: false, opts: ["kemenangan", "keindahan", "kebersihan", "kemajuan"], ans: 0, note: "کمنڠن = kemenangan." }
+    ];
+
+    // Pastikan tepat 50 soalan
+    console.assert(QUESTIONS.length === 50, "Jumlah soalan mesti 50!");
+
+    let state = {
+      cat: "all",
+      deck: [],
+      index: 0,
+      score: 0,
+      lives: 3,
+      sound: true,
+      answered: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function playTone(ok) {
+      if (!state.sound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = ok ? "triangle" : "sawtooth";
+        osc.frequency.value = ok ? 660 : 210;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (_) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function loadSavedAvatar() {
+      const saved = localStorage.getItem("misi_jawi_avatar");
+      if (saved) {
+        $("avatar-preview").innerHTML = `<img src="${saved}" alt="Wajah" />`;
+      }
+      const savedName = localStorage.getItem("misi_jawi_name");
+      if (savedName) $("player-name").value = savedName;
+    }
+
+    $("face-upload").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem("misi_jawi_avatar", reader.result);
+        $("avatar-preview").innerHTML = `<img src="${reader.result}" alt="Wajah" />`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll(".mode-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        state.cat = card.dataset.cat;
+        const n = state.cat === "all" ? QUESTIONS.length : QUESTIONS.filter((q) => q.cat === state.cat).length;
+        $("count-info").textContent = `${n} soalan dipilih`;
+      });
+    });
+
+    function startGame() {
+      const name = ($("player-name").value || "Angkasawan").trim();
+      localStorage.setItem("misi_jawi_name", name);
+
+      const pool = state.cat === "all" ? QUESTIONS : QUESTIONS.filter((q) => q.cat === state.cat);
+      state.deck = shuffle(pool).map((q) => {
+        const indexed = q.opts.map((text, idx) => ({ text, isRight: idx === q.ans }));
+        const mixed = shuffle(indexed);
+        return {
+          ...q,
+          mixedOpts: mixed.map((x) => x.text),
+          ansIdx: mixed.findIndex((x) => x.isRight)
+        };
+      });
+      state.index = 0;
+      state.score = 0;
+      state.lives = 3;
+
+      const savedAvatar = localStorage.getItem("misi_jawi_avatar");
+      $("stat-player").innerHTML = savedAvatar
+        ? `<img src="${savedAvatar}" style="width:20px;height:20px;border-radius:50%;vertical-align:middle;object-fit:cover;margin-right:6px;">${name}`
+        : `🧑‍🚀 ${name}`;
+
+      $("screen-start").classList.add("hidden");
+      $("screen-end").classList.add("hidden");
+      $("screen-game").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      state.answered = false;
+      $("feedback").classList.remove("show");
+
+      const q = state.deck[state.index];
+      const total = state.deck.length;
+
+      $("stat-q").textContent = `Soalan ${state.index + 1}/${total}`;
+      $("stat-score").textContent = `⭐ Skor: ${state.score}`;
+      $("stat-lives").textContent = "❤️".repeat(state.lives) + "🖤".repeat(Math.max(0, 3 - state.lives));
+
+      const pct = Math.round((state.index / total) * 100);
+      $("rocket").style.setProperty("--progress", pct);
+      $("altitude").textContent = `Altitud: ${pct}%`;
+
+      const catNames = { huruf: "Huruf & Suku Kata", "rumi-jawi": "Rumi → Jawi", "jawi-rumi": "Jawi → Rumi" };
+      $("q-category").textContent = `Kategori: ${catNames[q.cat] || q.cat}`;
+      $("q-prompt").textContent = q.prompt;
+
+      const disp = $("q-display");
+      disp.textContent = q.display;
+      disp.classList.toggle("ltr-hint", !!q.isLtr);
+
+      const optsEl = $("options");
+      optsEl.innerHTML = "";
+      const isJawiOpt = q.cat === "huruf" || q.cat === "rumi-jawi";
+
+      q.mixedOpts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn" + (isJawiOpt ? " jawi-opt" : "");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => handleAnswer(i, btn));
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(i, btn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.deck[state.index];
+      const allBtns = [...document.querySelectorAll(".opt-btn")];
+      allBtns.forEach((b) => (b.disabled = true));
+
+      const ok = i === q.ansIdx;
+      if (ok) {
+        btn.classList.add("correct");
+        state.score += 20;
+        playTone(true);
+        $("fb-title").textContent = "✅ Hebat! Jawapan tepat (+20)";
+      } else {
+        btn.classList.add("wrong");
+        allBtns[q.ansIdx]?.classList.add("correct");
+        state.lives -= 1;
+        playTone(false);
+        $("fb-title").textContent = "❌ Kurang tepat";
+      }
+
+      $("fb-note").textContent = q.note;
+      $("feedback").classList.add("show");
+      $("stat-score").textContent = `⭐ Skor: ${state.score}`;
+      $("stat-lives").textContent = "❤️".repeat(state.lives) + "🖤".repeat(Math.max(0, 3 - state.lives));
+    }
+
+    function nextStep() {
+      if (state.lives <= 0 || state.index + 1 >= state.deck.length) {
+        showEnd();
+      } else {
+        state.index += 1;
+        renderQuestion();
+      }
+    }
+
+    function showEnd() {
+      $("screen-game").classList.add("hidden");
+      $("screen-end").classList.remove("hidden");
+      const name = localStorage.getItem("misi_jawi_name") || "Angkasawan";
+      const maxScore = state.deck.length * 20;
+      $("end-title").textContent = state.lives > 0 ? `Tahniah, ${name}!` : `Cuba Lagi, ${name}!`;
+      $("end-summary").textContent = `Skor akhir: ${state.score} / ${maxScore} (${state.index + 1} soalan dilalui).`;
+    }
+
+    $("btn-start").addEventListener("click", startGame);
+    $("btn-next").addEventListener("click", nextStep);
+    $("btn-play-again").addEventListener("click", startGame);
+    $("btn-back-menu").addEventListener("click", () => {
+      $("screen-end").classList.add("hidden");
+      $("screen-start").classList.remove("hidden");
+    });
+    $("btn-restart").addEventListener("click", () => {
+      $("screen-game").classList.add("hidden");
+      $("screen-end").classList.add("hidden");
+      $("screen-start").classList.remove("hidden");
+    });
+    $("btn-sound").addEventListener("click", () => {
+      state.sound = !state.sound;
+      $("btn-sound").textContent = state.sound ? "🔊 Bunyi: Hidup" : "🔇 Bunyi: Senyap";
+    });
+
+    loadSavedAvatar();
+  </script>
+</body>
+</html>
